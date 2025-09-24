@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Delivery Prototype Pattern</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      background: #f8f8f8; 
+      padding: 20px; 
+    }
+    h1 { 
+      color: #ff5722; 
+      text-align: center;
+    }
+    .order-card {
+      background: #fff; 
+      padding: 15px; 
+      margin: 10px auto;
+      border-radius: 10px; 
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      width: 300px;
+    }
+    button {
+      background: #ff5722; 
+      color: #fff; 
+      border: none;
+      padding: 10px 15px; 
+      border-radius: 8px; 
+      cursor: pointer;
+    }
+    button:hover { 
+      background: #e64a19; 
+    }
+  </style>
+</head>
+<body>
+  <h1>🍕 Food Delivery - Prototype Pattern</h1>
+  <div id="orders"></div>
+
+  <script>
+    // ------------------------------
+    // Prototype Pattern Implementation
+    // ------------------------------
+    class Order {
+      constructor(customerName, foodItem, quantity, address) {
+        this.customerName = customerName;
+        this.foodItem = foodItem;
+        this.quantity = quantity;
+        this.address = address;
+        this.time = new Date().toLocaleTimeString();
+      }
+
+      clone() {
+        // Create independent copy
+        const cloneObj = Object.assign(
+          Object.create(Object.getPrototypeOf(this)),
+          this
+        );
+        cloneObj.time = new Date().toLocaleTimeString(); // refresh timestamp
+        return cloneObj;
+      }
+
+      render(id) {
+        const orderDiv = document.createElement("div");
+        orderDiv.className = "order-card";
+        orderDiv.innerHTML = `
+          <p><b>Customer:</b> ${this.customerName}</p>
+          <p><b>Food:</b> ${this.foodItem} (x${this.quantity})</p>
+          <p><b>Address:</b> ${this.address}</p>
+          <p><b>Ordered At:</b> ${this.time}</p>
+          <button onclick="cloneOrder('${id}')">🔁 Reorder</button>
+        `;
+        return orderDiv;
+      }
+    }
+
+    // ------------------------------
+    // Orders Simulation
+    // ------------------------------
+    let orders = {};
+    let count = 1;
+
+    function addOrder(order) {
+      const id = "order" + count++;
+      orders[id] = order;
+      displayOrders();
+    }
+
+    function cloneOrder(id) {
+      const cloned = orders[id].clone();
+      addOrder(cloned);
+    }
+
+    function displayOrders() {
+      const container = document.getElementById("orders");
+      container.innerHTML = "";
+      Object.entries(orders).forEach(([id, order]) => {
+        container.appendChild(order.render(id));
+      });
+    }
+
+    // ------------------------------
+    // Initial Orders
+    // ------------------------------
+    const order1 = new Order("Alice", "Veg Burger", 2, "123, Green Street");
+    const order2 = new Order("Bob", "Chicken Pizza", 1, "45, Blue Avenue");
+
+    addOrder(order1);
+    addOrder(order2);
+  </script>
+</body>
+</html>
